@@ -1,44 +1,66 @@
-# 🗂️ Employee Management System
+# Employee Management System
 
-A production-structured Spring Boot REST API with layered architecture,
-input validation, pagination, and centralized exception handling.
+A basic Spring Boot REST API for managing employee records using Java, Spring Data JPA and an H2 in-memory database.
 
-## ⚡ Design Decisions
-**Why Controller-Service-Repository?** Each layer has a single responsibility.
-Controllers handle HTTP. Services hold business logic. Repositories talk to DB.
-This made it easy to swap H2 (dev) for MySQL (prod) without touching business logic.
+## Features
 
-**Why centralized exception handling?** Instead of try-catch in every controller,
-one @ControllerAdvice class catches all exceptions and returns consistent
-error responses. Clean, maintainable, and easy to extend.
+- Create, list, retrieve, update and delete employees.
+- Validate employee names and departments.
+- Return appropriate HTTP status codes for successful operations and invalid or missing records.
+- Organize the code into controller, service, repository and entity classes.
 
-**Why pagination?** A GET /employees endpoint that returns all records
-will kill performance at scale. Pagination from day one is a good habit.
+## Tech stack
 
-## 🏗️ Architecture
-  HTTP Request → EmployeeController → EmployeeService → EmployeeRepository → H2/MySQL
-                       ↕
-              GlobalExceptionHandler (@ControllerAdvice)
+- Java 17
+- Spring Boot 4.0.2, Spring MVC, Spring Data JPA
+- H2 in-memory database
+- Maven Wrapper, Jakarta Validation and JUnit
 
-## 📡 API Endpoints
-| Method | Endpoint                  | Description                    |
-|--------|---------------------------|--------------------------------|
-| GET    | /api/employees?page=0&size=10 | Get paginated employee list |
-| GET    | /api/employees/{id}       | Get employee by ID             |
-| POST   | /api/employees            | Create new employee            |
-| PUT    | /api/employees/{id}       | Update employee                |
-| DELETE | /api/employees/{id}       | Delete employee                |
+## Architecture
 
-## 🛠️ Tech Stack
-- Java 17, Spring Boot 3, Spring Data JPA
-- H2 In-Memory Database (dev), easily switchable to MySQL
-- Maven, JUnit 5
+HTTP request → EmployeeController → EmployeeService → EmployeeRepository → H2
 
-## 🚀 Run Locally
-```bash
-git clone https://github.com/sakthipriyadhanaraj/employee-management-system
+## API endpoints
+
+| Method | Endpoint | Success |
+| --- | --- | --- |
+| GET | /api/employees | 200 OK |
+| GET | /api/employees/{id} | 200 OK |
+| POST | /api/employees | 201 Created |
+| PUT | /api/employees/{id} | 200 OK |
+| DELETE | /api/employees/{id} | 204 No Content |
+
+Missing employee IDs return 404 Not Found for retrieve, update and delete. Invalid input returns 400 Bad Request.
+
+## Run locally
+
+Install Java 17 or a compatible JDK. Clone the repository and run the Maven Wrapper from its root.
+
+```powershell
+git clone https://github.com/sakthipriyadhanaraj/employee-management-system.git
 cd employee-management-system
-./mvnw spring-boot:run
-# API available at http://localhost:8080
-# H2 Console at http://localhost:8080/h2-console
+.\mvnw.cmd spring-boot:run
+```
+
+On macOS or Linux, run `bash ./mvnw spring-boot:run`.
+
+Open http://localhost:8080/api/employees. The local H2 console is at http://localhost:8080/h2-console, using JDBC URL `jdbc:h2:mem:testdb`, username `sa` and the configured password in `application.properties`. The database is in memory and resets when the application stops.
+
+## Example request
+
+In Postman, send POST to `http://localhost:8080/api/employees` with Body → raw → JSON:
+
+```json
+{
+  "name": "Ananya",
+  "department": "Engineering"
+}
+```
+
+Expect 201 Created with the generated employee ID. Use that ID in GET, PUT or DELETE. PUT accepts the same name and department fields.
+
+## Run tests
+
+```powershell
+.\mvnw.cmd test
 ```
